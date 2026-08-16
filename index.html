@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Tăng Cân Mỗi Ngày</title>
+<style>
+  :root{
+    --bg:#F6F9F7;
+    --card:#FFFFFF;
+    --primary:#2E7CB8;
+    --primary-light:#E9F2FA;
+    --primary-dark:#215F8F;
+    --kcal:#F0975E;
+    --kcal-light:#FDEEE2;
+    --success:#3FAE68;
+    --success-light:#E7F6EC;
+    --danger:#E2574C;
+    --danger-light:#FCEAE8;
+    --text:#1F2933;
+    --muted:#6B7785;
+    --border:#E7ECEA;
+    --radius:16px;
+    --radius-sm:10px;
+    --shadow:0 2px 10px rgba(31,41,51,0.07);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    padding-bottom:78px;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,p{margin:0;}
+  button{font-family:inherit;}
+  .app{max-width:520px;margin:0 auto;padding:16px 16px 8px;}
+  /* ---------- Top bar ---------- */
+  .topbar{padding:4px 2px 14px;}
+  .topbar .date{font-size:13px;color:var(--muted);font-weight:600;text-transform:capitalize;}
+  .topbar h1{font-size:22px;font-weight:800;margin-top:2px;letter-spacing:-0.3px;}
+  /* ---------- Snapshot card (signature element) ---------- */
+  .snapshot{
+    background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%);
+    border-radius:var(--radius);
+    padding:18px 18px 16px;
+    color:#fff;
+    box-shadow:var(--shadow);
+    margin-bottom:14px;
+  }
+  .snapshot-row{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px;}
+  .snapshot-weight{font-size:30px;font-weight:800;line-height:1;}
+  .snapshot-weight span{font-size:14px;font-weight:600;opacity:.85;}
+  .snapshot-target{font-size:12px;opacity:.85;text-align:right;font-weight:600;}
+  .bar-track{background:rgba(255,255,255,.28);border-radius:99px;height:8px;overflow:hidden;margin-bottom:14px;}
+  .bar-fill{background:#fff;height:100%;border-radius:99px;transition:width .3s;}
+  .snapshot-stats{display:flex;gap:10px;}
+  .snap-chip{flex:1;background:rgba(255,255,255,.16);border-radius:var(--radius-sm);padding:9px 10px;}
+  .snap-chip .label{font-size:11px;opacity:.85;font-weight:600;}
+  .snap-chip .value{font-size:16px;font-weight:800;margin-top:2px;}
+  /* ---------- generic card ---------- */
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:16px;
+    box-shadow:var(--shadow);
+    margin-bottom:14px;
+  }
+  .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .card-title{font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px;}
+  .card-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+  .pill{font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;}
+  .pill-kcal{background:var(--kcal-light);color:var(--kcal);}
+  .pill-protein{background:var(--primary-light);color:var(--primary-dark);}
+  .pill-done{background:var(--success-light);color:var(--success);}
+  /* ---------- meal card ---------- */
+  .meal-card .items{list-style:none;margin:0 0 12px;padding:0;}
+  .meal-card .items li{
+    display:flex;justify-content:space-between;
+    font-size:14px;padding:6px 0;border-bottom:1px dashed var(--border);
+  }
+  .meal-card .items li:last-child{border-bottom:none;}
+  .meal-card .items li .amt{color:var(--muted);font-weight:600;}
+  .meal-note{font-size:12px;color:var(--primary-dark);background:var(--primary-light);padding:6px 10px;border-radius:var(--radius-sm);margin-bottom:12px;display:inline-block;}
+  .macro-row{display:flex;gap:8px;margin-bottom:12px;}
+  .eat-btn{
+    width:100%;border:none;border-radius:var(--radius-sm);
+    padding:12px;font-size:14px;font-weight:700;
+    background:var(--primary-light);color:var(--primary-dark);cursor:pointer;
+  }
+  .eat-btn.done{background:var(--success);color:#fff;}
+  /* ---------- checklist ---------- */
+  .checklist{list-style:none;margin:0;padding:0;}
+  .checklist li{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--border);font-size:14px;font-weight:600;}
+  .checklist li:last-child{border-bottom:none;}
+  .checklist input[type=checkbox]{width:22px;height:22px;accent-color:var(--success);flex-shrink:0;}
+  .checklist li.checked{color:var(--muted);text-decoration:line-through;}
+  /* ---------- form basics ---------- */
+  input[type=number],input[type=text],textarea,select{
+    font-family:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--border);
+    border-radius:var(--radius-sm);width:100%;background:#fcfcfc;color:var(--text);
+  }
+  textarea{resize:vertical;min-height:64px;}
+  label.field-label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px;}
+  .row-gap{display:flex;gap:10px;}
+  .row-gap>*{flex:1;}
+  .btn{
+    border:none;border-radius:var(--radius-sm);padding:11px 16px;font-size:14px;font-weight:700;cursor:pointer;
+  }
+  .btn-primary{background:var(--primary);color:#fff;}
+  .btn-ghost{background:var(--primary-light);color:var(--primary-dark);}
+  .btn-danger{background:var(--danger-light);color:var(--danger);}
+  .btn-sm{padding:8px 12px;font-size:13px;}
+  .btn-block{width:100%;}
+  /* ---------- workout chips ---------- */
+  .chip-select{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+  .chip-select button{
+    border:1px solid var(--border);background:#fff;border-radius:99px;padding:8px 14px;font-size:13px;font-weight:700;color:var(--text);cursor:pointer;
+  }
+  .chip-select button.active{background:var(--primary);border-color:var(--primary);color:#fff;}
+  .muscle-grid{display:flex;flex-wrap:wrap;gap:8px;}
+  .muscle-grid label{
+    border:1px solid var(--border);border-radius:99px;padding:7px 12px;font-size:12px;font-weight:700;
+    display:flex;align-items:center;gap:6px;cursor:pointer;
+  }
+  .muscle-grid input{width:16px;height:16px;accent-color:var(--primary);}
+  /* ---------- day tabs (meal plan) ---------- */
+  .day-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:6px;}
+  .day-tabs button{
+    flex-shrink:0;border:1px solid var(--border);background:#fff;border-radius:99px;
+    padding:8px 14px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;
+  }
+  .day-tabs button.active{background:var(--primary);border-color:var(--primary);color:#fff;}
+  .plan-toggle{display:flex;gap:8px;margin-bottom:14px;}
+  .plan-toggle button{flex:1;padding:10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:#fff;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer;}
+  .plan-toggle button.active{background:var(--primary-dark);border-color:var(--primary-dark);color:#fff;}
+  .edit-row{display:flex;gap:6px;margin-bottom:8px;align-items:center;}
+  .edit-row input{flex:1;}
+  .edit-row input.amt{max-width:70px;flex:none;}
+  .edit-row select{max-width:78px;flex:none;}
+  .edit-row .rm{background:var(--danger-light);color:var(--danger);border:none;border-radius:8px;width:34px;height:34px;font-weight:800;cursor:pointer;flex-shrink:0;}
+  /* ---------- weight history table ---------- */
+  .hist-table{width:100%;border-collapse:collapse;font-size:13px;}
+  .hist-table td{padding:8px 4px;border-bottom:1px solid var(--border);}
+  .hist-table td.d{color:var(--muted);}
+  .hist-table td.w{font-weight:700;text-align:right;}
+  .hist-table td.diff{text-align:right;font-weight:700;width:60px;}
+  .diff.up{color:var(--success);}
+  .diff.down{color:var(--danger);}
+  /* ---------- range toggle ---------- */
+  .range-toggle{display:flex;gap:6px;margin-bottom:12px;}
+  .range-toggle button{flex:1;border:1px solid var(--border);background:#fff;border-radius:99px;padding:7px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;}
+  .range-toggle button.active{background:var(--primary);border-color:var(--primary);color:#fff;}
+  /* ---------- evaluation banner ---------- */
+  .evalbox{border-radius:var(--radius-sm);padding:12px 14px;font-size:13px;font-weight:600;line-height:1.5;}
+  .evalbox.good{background:var(--success-light);color:#276B45;}
+  .evalbox.warn{background:var(--danger-light);color:#9C3931;}
+  .evalbox.neutral{background:var(--primary-light);color:var(--primary-dark);}
+  /* ---------- stats grid ---------- */
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .stat-box{background:var(--bg);border-radius:var(--radius-sm);padding:12px;}
+  .stat-box .label{font-size:11px;color:var(--muted);font-weight:700;}
+  .stat-box .val{font-size:20px;font-weight:800;margin-top:4px;}
+  /* ---------- shopping ---------- */
+  .shop-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+  .shop-item:last-child{border-bottom:none;}
+  .shop-item input[type=checkbox]{width:20px;height:20px;accent-color:var(--success);flex-shrink:0;}
+  .shop-item .sname{flex:1;font-size:14px;font-weight:600;}
+  .shop-item.checked .sname{text-decoration:line-through;color:var(--muted);}
+  .shop-item input.qty{max-width:90px;font-size:13px;padding:7px 8px;}
+  .shop-add{display:flex;gap:8px;margin-top:10px;}
+  /* ---------- bottom nav ---------- */
+  .bottomnav{
+    position:fixed;bottom:0;left:0;right:0;background:#fff;
+    border-top:1px solid var(--border);display:flex;
+    padding:6px 4px calc(env(safe-area-inset-bottom,0px) + 4px);
+    z-index:50;
+  }
+  .bottomnav button{
+    flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;
+    padding:6px 2px;font-size:10.5px;font-weight:700;color:var(--muted);cursor:pointer;
+  }
+  .bottomnav button.active{color:var(--primary);}
+  .bottomnav svg{width:22px;height:22px;}
+  .page{display:none;}
+  .page.active{display:block;animation:fade .18s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+  .empty{text-align:center;color:var(--muted);font-size:13px;padding:20px 8px;}
+  .settings-section{margin-bottom:18px;}
+  .settings-section h3{font-size:14px;font-weight:800;margin-bottom:10px;}
+  .field{margin-bottom:12px;}
+  .toast{
+    position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+    background:var(--text);color:#fff;padding:10px 18px;border-radius:99px;font-size:13px;font-weight:600;
+    opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;z-index:100;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ TRANG: HÔM NAY ============ -->
+  <section id="page-today" class="page active">
+    <div class="topbar">
+      <div class="date" id="today-date">--</div>
+      <h1>Hôm nay ăn gì?</h1>
+    </div>
+
+    <div class="snapshot">
+      <div class="snapshot-row">
+        <div class="snapshot-weight" id="snap-weight">-- <span>kg</span></div>
+        <div class="snapshot-target">Mục tiêu<br><b id="snap-target">-- kg</b></div>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="snap-bar" style="width:0%"></div></div>
+      <div class="snapshot-stats">
+        <div class="snap-chip"><div class="label">Calo hôm nay</div><div class="value" id="snap-kcal">0/0</div></div>
+        <div class="snap-chip"><div class="label">Protein hôm nay</div><div class="value" id="snap-protein">0/0g</div></div>
+      </div>
+    </div>
+
+    <div id="today-meals"></div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">✅ Checklist hôm nay</div><div class="pill pill-done" id="checklist-count">0/6</div></div>
+      <ul class="checklist" id="checklist-list"></ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">🏋️ Tập luyện</div></div>
+      <div class="chip-select" id="workout-select"></div>
+      <div class="muscle-grid" id="muscle-group" style="display:none;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">⚖️ Cân nặng sáng nay</div></div>
+      <div class="row-gap">
+        <input type="number" step="0.1" id="quick-weight-input" placeholder="VD: 62.3">
+        <button class="btn btn-primary" id="quick-weight-save" style="flex:0 0 auto;">Lưu</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">📝 Ghi chú hôm nay</div></div>
+      <textarea id="today-note" placeholder="VD: hôm nay tập gym, ngủ ít, ăn ngoài..."></textarea>
+    </div>
+  </section>
+
+  <!-- ============ TRANG: LỊCH ĂN ============ -->
+  <section id="page-plan" class="page">
+    <div class="topbar"><h1>Lịch ăn tuần</h1></div>
+    <div class="plan-toggle">
+      <button id="plan-toggle-menu" class="active">Thực đơn 7 ngày</button>
+      <button id="plan-toggle-shop">Đi chợ tuần này</button>
+    </div>
+
+    <div id="plan-menu-view">
+      <div class="day-tabs" id="plan-day-tabs"></div>
+      <div id="plan-day-content"></div>
+    </div>
+
+    <div id="plan-shop-view" style="display:none;">
+      <div class="card">
+        <div class="card-header"><div class="card-title">🛒 Danh sách đi chợ</div></div>
+        <div id="shop-list"></div>
+        <div class="shop-add">
+          <input type="text" id="shop-new-name" placeholder="Thêm món...">
+          <button class="btn btn-ghost btn-sm" id="shop-add-btn">Thêm</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TRANG: CÂN NẶNG ============ -->
+  <section id="page-weight" class="page">
+    <div class="topbar"><h1>Theo dõi cân nặng</h1></div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Nhập cân nặng</div></div>
+      <div class="row-gap">
+        <input type="number" step="0.1" id="w-input" placeholder="VD: 62.3">
+        <button class="btn btn-primary" id="w-save" style="flex:0 0 auto;">Lưu cân nặng</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">📈 Biểu đồ cân nặng</div></div>
+      <div class="range-toggle" id="chart-range">
+        <button data-r="7" class="active">7 ngày</button>
+        <button data-r="30">30 ngày</button>
+        <button data-r="all">Toàn bộ</button>
+      </div>
+      <div id="chart-holder"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">🔎 Tự đánh giá tiến độ</div></div>
+      <div class="evalbox neutral" id="eval-box">Đang tính...</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">🗓️ Lịch sử cân nặng</div></div>
+      <table class="hist-table"><tbody id="hist-body"></tbody></table>
+      <div class="empty" id="hist-empty" style="display:none;">Chưa có dữ liệu cân nặng.</div>
+    </div>
+  </section>
+
+  <!-- ============ TRANG: THỐNG KÊ ============ -->
+  <section id="page-stats" class="page">
+    <div class="topbar"><h1>Thống kê tuần này</h1></div>
+    <div class="card">
+      <div class="stat-grid">
+        <div class="stat-box"><div class="label">Cân trung bình</div><div class="val" id="st-avg">-- kg</div></div>
+        <div class="stat-box"><div class="label">Thay đổi tuần</div><div class="val" id="st-change">--</div></div>
+        <div class="stat-box"><div class="label">Ăn đủ 3 bữa</div><div class="val" id="st-eatdays">--</div></div>
+        <div class="stat-box"><div class="label">Số buổi tập</div><div class="val" id="st-workouts">--</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Hoàn thành kế hoạch</div></div>
+      <div class="bar-track" style="background:var(--border);"><div class="bar-fill" id="st-complete-bar" style="width:0%;background:var(--success);"></div></div>
+      <div class="card-sub" style="margin-top:8px;" id="st-complete-text">0%</div>
+    </div>
+  </section>
+
+  <!-- ============ TRANG: CÀI ĐẶT ============ -->
+  <section id="page-settings" class="page">
+    <div class="topbar"><h1>Cài đặt</h1></div>
+    <div class="card settings-section">
+      <h3>Thông tin & mục tiêu</h3>
+      <div class="field"><label class="field-label">Chiều cao (cm)</label><input type="number" id="s-height"></div>
+      <div class="row-gap">
+        <div class="field"><label class="field-label">Cân nặng bắt đầu (kg)</label><input type="number" step="0.1" id="s-startweight"></div>
+        <div class="field"><label class="field-label">Mục tiêu (kg)</label><input type="number" step="0.1" id="s-targetweight"></div>
+      </div>
+      <div class="row-gap">
+        <div class="field"><label class="field-label">Calo mục tiêu/ngày</label><input type="number" id="s-calorie"></div>
+        <div class="field"><label class="field-label">Protein mục tiêu/ngày (g)</label><input type="number" id="s-protein"></div>
+      </div>
+      <button class="btn btn-primary btn-block" id="s-save">Lưu thay đổi</button>
+    </div>
+    <div class="card settings-section">
+      <h3>Dữ liệu</h3>
+      <p class="card-sub" style="margin-bottom:10px;">Toàn bộ dữ liệu được lưu ngay trên trình duyệt của bạn (localStorage). Không cần internet, không cần đăng nhập.</p>
+      <button class="btn btn-danger btn-block" id="s-reset">Xoá toàn bộ dữ liệu</button>
+    </div>
+  </section>
+
+</div>
+
+<div class="bottomnav" id="bottomnav">
+  <button data-page="today" class="active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg>
+    Hôm nay
+  </button>
+  <button data-page="plan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M8 2v4M16 2v4"/></svg>
+    Lịch ăn
+  </button>
+  <button data-page="weight">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+    Cân nặng
+  </button>
+  <button data-page="stats">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M12 20V4M20 20v-7"/></svg>
+    Thống kê
+  </button>
+  <button data-page="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.6V21a2 2 0 11-4 0v-.2a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.6-1H3a2 2 0 110-4h.2a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.6V3a2 2 0 114 0v.2a1.7 1.7 0 001 1.6 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.6 1H21a2 2 0 110 4h-.2a1.7 1.7 0 00-1.6 1z"/></svg>
+    Cài đặt
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   DỮ LIỆU & TRẠNG THÁI (STATE)
+   ============================================================ */
+const STORAGE_KEY = 'tangCanApp_v1';
+
+const DAY_ORDER = ['T2','T3','T4','T5','T6','T7','CN'];
+const DAY_LABELS = {T2:'Thứ 2',T3:'Thứ 3',T4:'Thứ 4',T5:'Thứ 5',T6:'Thứ 6',T7:'Thứ 7',CN:'Chủ Nhật'};
+const JS_DAY_TO_KEY = ['CN','T2','T3','T4','T5','T6','T7']; // Date.getDay(): 0=Sunday
+const MEAL_LABELS = {breakfast:'Bữa sáng', lunch:'Bữa trưa', dinner:'Bữa tối'};
+const MEAL_ICON = {breakfast:'🌅', lunch:'🍚', dinner:'🌙'};
+const UNITS = ['bát','quả','g','ml'];
+
+// Bảng dinh dưỡng ước tính (không phải số liệu y tế chính xác)
+const NUTRI_DB = [
+  {key:'bánh mì', perUnit:'100g', kcal:265, protein:9},
+  {key:'đậu phụ', perUnit:'100g', kcal:80, protein:9},
+  {key:'cơm', perUnit:'bát', kcal:260, protein:5},
+  {key:'trứng', perUnit:'quả', kcal:78, protein:6.5},
+  {key:'chuối', perUnit:'quả', kcal:105, protein:1.3},
+  {key:'sữa', perUnit:'100ml', kcal:60, protein:3.2},
+  {key:'lạc', perUnit:'100g', kcal:570, protein:25},
+  {key:'gà', perUnit:'100g', kcal:200, protein:27},
+  {key:'lợn', perUnit:'100g', kcal:220, protein:25},
+  {key:'cá', perUnit:'100g', kcal:180, protein:22},
+  {key:'rau', perUnit:'100g', kcal:30, protein:2},
+];
+
+function defaultMenu(){
+  const item=(name,amount,unit)=>({name,amount,unit});
+  return {
+    T2:{ breakfast:[item('Cơm',3,'bát'),item('Trứng',3,'quả'),item('Thịt lợn nạc vai rang',100,'g'),item('Rau cải luộc',150,'g'),item('Chuối',1,'quả'),item('Sữa',300,'ml')],
+         lunch:[item('Cơm',3,'bát'),item('Đùi gà rang gừng',180,'g'),item('Đậu phụ',100,'g'),item('Rau muống',200,'g')], lunchNote:'Chuẩn bị mang đi làm',
+         dinner:[item('Cơm',2.5,'bát'),item('Đậu phụ sốt cà',200,'g'),item('Trứng',2,'quả'),item('Rau xanh',150,'g')] },
+    T3:{ breakfast:[item('Bánh mì',120,'g'),item('Trứng',3,'quả'),item('Lạc',30,'g'),item('Chuối',1,'quả'),item('Sữa',400,'ml')],
+         lunch:[item('Cơm',3,'bát'),item('Thịt lợn rang',180,'g'),item('Trứng',1,'quả'),item('Rau',200,'g')], lunchNote:'Chuẩn bị mang đi làm',
+         dinner:[item('Cơm',2.75,'bát'),item('Đậu phụ sốt cà',250,'g'),item('Trứng',2,'quả'),item('Rau',150,'g')] },
+    T4:{ breakfast:[item('Cơm',3,'bát'),item('Thịt gà',120,'g'),item('Trứng',2,'quả'),item('Rau',150,'g'),item('Chuối',1,'quả'),item('Sữa',300,'ml')],
+         lunch:[item('Cơm',3,'bát'),item('Gà rang sả',200,'g'),item('Trứng',1,'quả'),item('Rau',200,'g')], lunchNote:'Chuẩn bị mang đi làm',
+         dinner:[item('Cơm',2.5,'bát'),item('Cá kho hoặc áp chảo',180,'g'),item('Đậu phụ',100,'g'),item('Rau',200,'g')] },
+    T5:{ breakfast:[item('Cơm',3,'bát'),item('Trứng',3,'quả'),item('Lạc',30,'g'),item('Rau',150,'g'),item('Chuối',1,'quả'),item('Sữa',300,'ml')],
+         lunch:[item('Cơm',3,'bát'),item('Thịt lợn kho',170,'g'),item('Trứng',2,'quả'),item('Rau',200,'g')], lunchNote:'Chuẩn bị mang đi làm',
+         dinner:[item('Cơm',2.5,'bát'),item('Gà',120,'g'),item('Đậu phụ',150,'g'),item('Rau',200,'g')] },
+    T6:{ breakfast:[item('Bánh mì',120,'g'),item('Trứng',3,'quả'),item('Lạc',30,'g'),item('Chuối',1,'quả'),item('Sữa',400,'ml')],
+         lunch:[item('Cơm',3,'bát'),item('Thịt lợn rang',180,'g'),item('Đậu phụ',100,'g'),item('Rau',200,'g')], lunchNote:'Chuẩn bị mang đi làm',
+         dinner:[item('Cơm',2.75,'bát'),item('Thịt gà',150,'g'),item('Trứng',2,'quả'),item('Rau',200,'g')] },
+    T7:{ breakfast:[item('Cơm',3,'bát'),item('Thịt lợn hoặc gà',120,'g'),item('Trứng',3,'quả'),item('Rau',150,'g'),item('Sữa',300,'ml')],
+         lunch:[item('Cơm',3,'bát'),item('Gà rang',200,'g'),item('Trứng',1,'quả'),item('Rau',200,'g')],
+         dinner:[item('Cơm',2.75,'bát'),item('Đậu phụ sốt cà',250,'g'),item('Trứng',2,'quả'),item('Rau',150,'g')] },
+    CN:{ breakfast:[item('Cơm',3,'bát'),item('Trứng',3,'quả'),item('Lạc',30,'g'),item('Chuối',1,'quả'),item('Sữa',300,'ml')],
+         lunch:[item('Cơm',3,'bát'),item('Cá kho',200,'g'),item('Trứng',1,'quả'),item('Rau',200,'g')],
+         dinner:[item('Cơm',2.75,'bát'),item('Thịt lợn',150,'g'),item('Đậu phụ',150,'g'),item('Rau',200,'g')] },
+  };
+}
+
+function defaultShopping(){
+  return [
+    {name:'Gạo', qty:'3 kg', checked:false},
+    {name:'Trứng', qty:'2 chục', checked:false},
+    {name:'Thịt gà', qty:'1 kg', checked:false},
+    {name:'Thịt lợn', qty:'1 kg', checked:false},
+    {name:'Cá', qty:'0.5 kg', checked:false},
+    {name:'Đậu phụ', qty:'6 bìa', checked:false},
+    {name:'Sữa', qty:'2 hộp', checked:false},
+    {name:'Chuối', qty:'1 nải', checked:false},
+    {name:'Lạc', qty:'0.2 kg', checked:false},
+    {name:'Rau', qty:'2 kg', checked:false},
+  ];
+}
+
+function defaultState(){
+  return {
+    profile:{ height:185, startWeight:62, targetWeight:70, calorieTarget:2800, proteinTarget:110 },
+    weeklyMenu: defaultMenu(),
+    shopping: defaultShopping(),
+    weightHistory:{},   // { 'YYYY-MM-DD': 62.3 }
+    dailyLogs:{}         // { 'YYYY-MM-DD': {meals:{breakfast:false,...}, checklist:{...}, workout:{type,muscles:[]}, note:'' } }
+  };
+}
+
+let state = loadState();
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    // merge với default để đảm bảo đủ field khi có version mới
+    const base = defaultState();
+    return Object.assign(base, parsed, {
+      profile: Object.assign(base.profile, parsed.profile||{}),
+      weeklyMenu: parsed.weeklyMenu || base.weeklyMenu,
+      shopping: parsed.shopping || base.shopping,
+      weightHistory: parsed.weightHistory || {},
+      dailyLogs: parsed.dailyLogs || {}
+    });
+  }catch(e){
+    console.warn('Không đọc được dữ liệu cũ, dùng mặc định.', e);
+    return defaultState();
+  }
+}
+
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }catch(e){
+    console.error('Lỗi lưu dữ liệu', e);
+    showToast('Không thể lưu dữ liệu!');
+  }
+}
+
+/* ============================================================
+   TIỆN ÍCH NGÀY THÁNG
+   ============================================================ */
+function todayISO(){ return dateToISO(new Date()); }
+function dateToISO(d){
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function isoToDayKey(iso){
+  const d = new Date(iso+'T00:00:00');
+  return JS_DAY_TO_KEY[d.getDay()];
+}
+function formatDateVN(d){
+  const dayNames=['Chủ Nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
+  const dd=String(d.getDate()).padStart(2,'0'), mm=String(d.getMonth()+1).padStart(2,'0'), yy=d.getFullYear();
+  return `${dayNames[d.getDay()]} – ${dd}/${mm}/${yy}`;
+}
+
+function getDailyLog(iso){
+  if(!state.dailyLogs[iso]){
+    state.dailyLogs[iso] = {
+      meals:{breakfast:false, lunch:false, dinner:false},
+      checklist:{water:false, weighedIn:false},
+      workout:{type:null, muscles:[]},
+      note:''
+    };
+  }
+  return state.dailyLogs[iso];
+}
+
+/* ============================================================
+   DINH DƯỠNG
+   ============================================================ */
+function findNutri(name){
+  const n = name.toLowerCase();
+  // ưu tiên khớp key dài hơn trước để tránh nhầm (vd "đậu phụ" trước "đậu")
+  const sorted = [...NUTRI_DB].sort((a,b)=>b.key.length-a.key.length);
+  return sorted.find(e=>n.includes(e.key));
+}
+function calcItem(item){
+  const db = findNutri(item.name);
+  if(!db) return {kcal:0, protein:0};
+  let mult;
+  if(db.perUnit==='bát' || db.perUnit==='quả') mult = item.amount;
+  else mult = item.amount/100; // 100g hoặc 100ml
+  return {kcal: Math.round(db.kcal*mult), protein: Math.round(db.protein*mult*10)/10};
+}
+function calcMeal(items){
+  let kcal=0, protein=0;
+  items.forEach(it=>{ const r=calcItem(it); kcal+=r.kcal; protein+=r.protein; });
+  return {kcal:Math.round(kcal), protein:Math.round(protein*10)/10};
+}
+function calcDayTotal(dayKey){
+  const menu = state.weeklyMenu[dayKey];
+  const b=calcMeal(menu.breakfast), l=calcMeal(menu.lunch), d=calcMeal(menu.dinner);
+  return {kcal:b.kcal+l.kcal+d.kcal, protein:Math.round((b.protein+l.protein+d.protein)*10)/10};
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let toastTimer=null;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+/* ============================================================
+   ĐIỀU HƯỚNG
+   ============================================================ */
+function goToPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('#bottomnav button').forEach(b=>b.classList.toggle('active', b.dataset.page===name));
+  if(name==='weight') renderWeightPage();
+  if(name==='stats') renderStatsPage();
+  if(name==='plan') renderPlanPage();
+}
+document.getElementById('bottomnav').addEventListener('click', e=>{
+  const btn=e.target.closest('button[data-page]');
+  if(btn) goToPage(btn.dataset.page);
+});
+
+/* ============================================================
+   TRANG HÔM NAY
+   ============================================================ */
+function renderTodayPage(){
+  const iso = todayISO();
+  const dayKey = isoToDayKey(iso);
+  const log = getDailyLog(iso);
+  const profile = state.profile;
+
+  document.getElementById('today-date').textContent = formatDateVN(new Date());
+
+  // Snapshot cân nặng
+  const dates = Object.keys(state.weightHistory).sort();
+  const latestWeight = dates.length ? state.weightHistory[dates[dates.length-1]] : profile.startWeight;
+  document.getElementById('snap-weight').innerHTML = `${latestWeight} <span>kg</span>`;
+  document.getElementById('snap-target').textContent = `${profile.targetWeight} kg`;
+  const startW = profile.startWeight, targetW = profile.targetWeight;
+  let pct = targetW>startW ? ((latestWeight-startW)/(targetW-startW))*100 : 0;
+  pct = Math.max(0, Math.min(100, pct));
+  document.getElementById('snap-bar').style.width = pct+'%';
+
+  // Calo / protein hôm nay (chỉ tính các bữa đã ăn)
+  const menu = state.weeklyMenu[dayKey];
+  let eatenKcal=0, eatenProtein=0;
+  ['breakfast','lunch','dinner'].forEach(m=>{
+    if(log.meals[m]){ const r=calcMeal(menu[m]); eatenKcal+=r.kcal; eatenProtein+=r.protein; }
+  });
+  document.getElementById('snap-kcal').textContent = `${eatenKcal}/${profile.calorieTarget}`;
+  document.getElementById('snap-protein').textContent = `${Math.round(eatenProtein)}/${profile.proteinTarget}g`;
+
+  // Meal cards
+  const wrap = document.getElementById('today-meals');
+  wrap.innerHTML='';
+  ['breakfast','lunch','dinner'].forEach(m=>{
+    const items = menu[m];
+    const totals = calcMeal(items);
+    const done = log.meals[m];
+    const card = document.createElement('div');
+    card.className='card meal-card';
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="card-title">${MEAL_ICON[m]} ${MEAL_LABELS[m]}</div>
+      </div>
+      ${m==='lunch' && menu.lunchNote ? `<div class="meal-note">📦 ${menu.lunchNote}</div>` : ''}
+      <ul class="items">${items.map(it=>`<li><span>${it.name}</span><span class="amt">${formatAmount(it)}</span></li>`).join('')}</ul>
+      <div class="macro-row">
+        <span class="pill pill-kcal">${totals.kcal} kcal</span>
+        <span class="pill pill-protein">${totals.protein} g protein</span>
+      </div>
+      <button class="eat-btn ${done?'done':''}" data-meal="${m}">${done? '✓ Đã ăn' : 'Đánh dấu đã ăn'}</button>
+    `;
+    wrap.appendChild(card);
+  });
+  wrap.querySelectorAll('.eat-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const m = btn.dataset.meal;
+      log.meals[m] = !log.meals[m];
+      syncChecklistFromMeals(log);
+      saveState();
+      renderTodayPage();
+    });
+  });
+
+  renderChecklist(log);
+  renderWorkoutSelector(log);
+
+  document.getElementById('quick-weight-input').value = state.weightHistory[iso] ?? '';
+  document.getElementById('today-note').value = log.note || '';
+}
+
+function formatAmount(item){
+  const amt = item.amount % 1 === 0 ? item.amount : item.amount.toString().replace('.', ',');
+  return `${amt} ${item.unit}`;
+}
+
+function syncChecklistFromMeals(log){
+  // checklist ăn sáng/trưa/tối tự đồng bộ theo trạng thái các bữa
+}
+
+const CHECKLIST_ITEMS = [
+  {key:'breakfast', label:'Đã ăn sáng', type:'meal'},
+  {key:'lunch', label:'Đã ăn trưa', type:'meal'},
+  {key:'dinner', label:'Đã ăn tối', type:'meal'},
+  {key:'water', label:'Đã uống đủ nước', type:'manual'},
+  {key:'workout', label:'Đã tập luyện', type:'workout'},
+  {key:'weighedIn', label:'Đã nhập cân nặng', type:'weight'},
+];
+
+function renderChecklist(log){
+  const list = document.getElementById('checklist-list');
+  list.innerHTML='';
+  const iso = todayISO();
+  let doneCount=0;
+  CHECKLIST_ITEMS.forEach(ci=>{
+    let checked;
+    if(ci.type==='meal') checked = log.meals[ci.key];
+    else if(ci.type==='workout') checked = !!(log.workout.type && log.workout.type!=='Nghỉ');
+    else if(ci.type==='weight') checked = state.weightHistory[iso]!==undefined;
+    else checked = log.checklist[ci.key];
+    if(checked) doneCount++;
+    const li=document.createElement('li');
+    li.className = checked?'checked':'';
+    const disabled = ci.type!=='manual';
+    li.innerHTML = `<input type="checkbox" ${checked?'checked':''} ${disabled?'disabled':''} data-key="${ci.key}"><span>${ci.label}</span>`;
+    list.appendChild(li);
+  });
+  document.getElementById('checklist-count').textContent = `${doneCount}/${CHECKLIST_ITEMS.length}`;
+  list.querySelectorAll('input[type=checkbox]:not([disabled])').forEach(cb=>{
+    cb.addEventListener('change', ()=>{
+      log.checklist[cb.dataset.key] = cb.checked;
+      saveState();
+      renderChecklist(log);
+    });
+  });
+}
+
+const WORKOUT_OPTIONS = ['Nghỉ','Gym','Tập tại nhà','Đi bộ nhẹ'];
+const MUSCLE_OPTIONS = ['Ngực','Lưng','Vai','Chân','Tay'];
+
+function renderWorkoutSelector(log){
+  const sel = document.getElementById('workout-select');
+  sel.innerHTML = WORKOUT_OPTIONS.map(o=>`<button data-w="${o}" class="${log.workout.type===o?'active':''}">${o}</button>`).join('');
+  sel.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      log.workout.type = log.workout.type===btn.dataset.w ? null : btn.dataset.w;
+      if(log.workout.type!=='Gym') log.workout.muscles=[];
+      saveState();
+      renderWorkoutSelector(log);
+      renderChecklist(log);
+    });
+  });
+  const mg = document.getElementById('muscle-group');
+  if(log.workout.type==='Gym'){
+    mg.style.display='flex';
+    mg.innerHTML = MUSCLE_OPTIONS.map(m=>`
+      <label><input type="checkbox" data-m="${m}" ${log.workout.muscles.includes(m)?'checked':''}>${m}</label>
+    `).join('');
+    mg.querySelectorAll('input').forEach(cb=>{
+      cb.addEventListener('change', ()=>{
+        const m=cb.dataset.m;
+        if(cb.checked){ if(!log.workout.muscles.includes(m)) log.workout.muscles.push(m); }
+        else{ log.workout.muscles = log.workout.muscles.filter(x=>x!==m); }
+        saveState();
+      });
+    });
+  } else {
+    mg.style.display='none';
+  }
+}
+
+document.getElementById('quick-weight-save').addEventListener('click', ()=>{
+  const val = parseFloat(document.getElementById('quick-weight-input').value);
+  if(isNaN(val) || val<=0){ showToast('Vui lòng nhập cân nặng hợp lệ'); return; }
+  state.weightHistory[todayISO()] = val;
+  saveState();
+  showToast('Đã lưu cân nặng hôm nay');
+  renderTodayPage();
+});
+
+document.getElementById('today-note').addEventListener('input', (e)=>{
+  const log = getDailyLog(todayISO());
+  log.note = e.target.value;
+  saveState();
+});
+
+/* ============================================================
+   TRANG LỊCH ĂN
+   ============================================================ */
+let currentPlanDay = isoToDayKey(todayISO());
+let planMode='menu'; // 'menu' | 'shop'
+let planEditing=false;
+
+document.getElementById('plan-toggle-menu').addEventListener('click', ()=>{
+  planMode='menu';
+  document.getElementById('plan-toggle-menu').classList.add('active');
+  document.getElementById('plan-toggle-shop').classList.remove('active');
+  document.getElementById('plan-menu-view').style.display='block';
+  document.getElementById('plan-shop-view').style.display='none';
+});
+document.getElementById('plan-toggle-shop').addEventListener('click', ()=>{
+  planMode='shop';
+  document.getElementById('plan-toggle-shop').classList.add('active');
+  document.getElementById('plan-toggle-menu').classList.remove('active');
+  document.getElementById('plan-menu-view').style.display='none';
+  document.getElementById('plan-shop-view').style.display='block';
+  renderShoppingList();
+});
+
+function renderPlanPage(){
+  const tabs = document.getElementById('plan-day-tabs');
+  tabs.innerHTML = DAY_ORDER.map(d=>`<button data-d="${d}" class="${d===currentPlanDay?'active':''}">${DAY_LABELS[d]}</button>`).join('');
+  tabs.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click', ()=>{ currentPlanDay=b.dataset.d; planEditing=false; renderPlanPage(); });
+  });
+  renderPlanDayContent();
+  renderShoppingList();
+}
+
+function renderPlanDayContent(){
+  const holder = document.getElementById('plan-day-content');
+  const dayKey = currentPlanDay;
+  const menu = state.weeklyMenu[dayKey];
+  const totals = calcDayTotal(dayKey);
+
+  if(!planEditing){
+    holder.innerHTML = `
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">${DAY_LABELS[dayKey]}</div>
+          <span class="pill pill-kcal">${totals.kcal} kcal · ${totals.protein}g protein</span>
+        </div>
+        ${['breakfast','lunch','dinner'].map(m=>{
+          const t=calcMeal(menu[m]);
+          return `<div style="margin-bottom:14px;">
+            <div style="font-weight:800;font-size:13px;margin-bottom:6px;">${MEAL_ICON[m]} ${MEAL_LABELS[m]} <span style="color:var(--muted);font-weight:600;">(${t.kcal} kcal, ${t.protein}g protein)</span></div>
+            ${m==='lunch' && menu.lunchNote ? `<div class="meal-note">📦 ${menu.lunchNote}</div>` : ''}
+            <ul class="items">${menu[m].map(it=>`<li><span>${it.name}</span><span class="amt">${formatAmount(it)}</span></li>`).join('')}</ul>
+          </div>`;
+        }).join('')}
+        <button class="btn btn-ghost btn-block" id="plan-edit-btn">✏️ Chỉnh sửa thực đơn</button>
+      </div>
+    `;
+    document.getElementById('plan-edit-btn').addEventListener('click', ()=>{ planEditing=true; renderPlanDayContent(); });
+  } else {
+    holder.innerHTML = `
+      <div class="card">
+        <div class="card-header"><div class="card-title">Chỉnh sửa – ${DAY_LABELS[dayKey]}</div></div>
+        ${['breakfast','lunch','dinner'].map(m=>`
+          <div style="margin-bottom:16px;">
+            <div style="font-weight:800;font-size:13px;margin-bottom:8px;">${MEAL_ICON[m]} ${MEAL_LABELS[m]}</div>
+            <div id="edit-${m}"></div>
+            <button class="btn btn-ghost btn-sm" data-addmeal="${m}">+ Thêm món</button>
+          </div>
+        `).join('')}
+        <div class="row-gap" style="margin-top:6px;">
+          <button class="btn btn-primary btn-block" id="plan-save-btn">Lưu</button>
+          <button class="btn btn-ghost btn-block" id="plan-cancel-btn">Huỷ</button>
+        </div>
+      </div>
+    `;
+    // working copy để chỉnh sửa, chỉ ghi vào state khi bấm Lưu
+    const draft = JSON.parse(JSON.stringify(menu));
+    ['breakfast','lunch','dinner'].forEach(m=> renderEditMealRows(m, draft));
+    holder.querySelectorAll('[data-addmeal]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        draft[btn.dataset.addmeal].push({name:'Món mới', amount:1, unit:'g'});
+        renderEditMealRows(btn.dataset.addmeal, draft);
+      });
+    });
+    document.getElementById('plan-save-btn').addEventListener('click', ()=>{
+      state.weeklyMenu[dayKey] = draft;
+      saveState();
+      planEditing=false;
+      showToast('Đã lưu thực đơn');
+      renderPlanDayContent();
+    });
+    document.getElementById('plan-cancel-btn').addEventListener('click', ()=>{
+      planEditing=false; renderPlanDayContent();
+    });
+  }
+}
+
+function renderEditMealRows(mealKey, draft){
+  const holder = document.getElementById('edit-'+mealKey);
+  holder.innerHTML = draft[mealKey].map((it,idx)=>`
+    <div class="edit-row" data-idx="${idx}">
+      <input type="text" class="nm" value="${it.name}">
+      <input type="number" step="0.1" class="amt" value="${it.amount}">
+      <select class="unit">${UNITS.map(u=>`<option value="${u}" ${u===it.unit?'selected':''}>${u}</option>`).join('')}</select>
+      <button class="rm">×</button>
+    </div>
+  `).join('');
+  holder.querySelectorAll('.edit-row').forEach(row=>{
+    const idx = +row.dataset.idx;
+    row.querySelector('.nm').addEventListener('input', e=> draft[mealKey][idx].name = e.target.value);
+    row.querySelector('.amt').addEventListener('input', e=> draft[mealKey][idx].amount = parseFloat(e.target.value)||0);
+    row.querySelector('.unit').addEventListener('change', e=> draft[mealKey][idx].unit = e.target.value);
+    row.querySelector('.rm').addEventListener('click', ()=>{
+      draft[mealKey].splice(idx,1);
+      renderEditMealRows(mealKey, draft);
+    });
+  });
+}
+
+/* ---- Shopping list ---- */
+function renderShoppingList(){
+  const holder = document.getElementById('shop-list');
+  if(!state.shopping.length){
+    holder.innerHTML = '<div class="empty">Danh sách trống. Thêm món cần mua bên dưới.</div>';
+    return;
+  }
+  holder.innerHTML = state.shopping.map((it,idx)=>`
+    <div class="shop-item ${it.checked?'checked':''}" data-idx="${idx}">
+      <input type="checkbox" ${it.checked?'checked':''}>
+      <span class="sname">${it.name}</span>
+      <input type="text" class="qty" value="${it.qty||''}" placeholder="số lượng">
+    </div>
+  `).join('');
+  holder.querySelectorAll('.shop-item').forEach(row=>{
+    const idx = +row.dataset.idx;
+    row.querySelector('input[type=checkbox]').addEventListener('change', e=>{
+      state.shopping[idx].checked = e.target.checked;
+      saveState();
+      renderShoppingList();
+    });
+    row.querySelector('.qty').addEventListener('input', e=>{
+      state.shopping[idx].qty = e.target.value;
+      saveState();
+    });
+  });
+}
+document.getElementById('shop-add-btn').addEventListener('click', ()=>{
+  const inp = document.getElementById('shop-new-name');
+  const name = inp.value.trim();
+  if(!name) return;
+  state.shopping.push({name, qty:'', checked:false});
+  inp.value='';
+  saveState();
+  renderShoppingList();
+});
+
+/* ============================================================
+   TRANG CÂN NẶNG
+   ============================================================ */
+let chartRange='7';
+
+function renderWeightPage(){
+  document.getElementById('w-input').value='';
+  renderWeightChart();
+  renderEvalBox();
+  renderHistoryTable();
+}
+
+document.getElementById('w-save').addEventListener('click', ()=>{
+  const val = parseFloat(document.getElementById('w-input').value);
+  if(isNaN(val) || val<=0){ showToast('Vui lòng nhập cân nặng hợp lệ'); return; }
+  state.weightHistory[todayISO()] = val;
+  saveState();
+  showToast('Đã lưu cân nặng');
+  renderWeightPage();
+});
+
+document.getElementById('chart-range').addEventListener('click', e=>{
+  const btn = e.target.closest('button[data-r]');
+  if(!btn) return;
+  chartRange = btn.dataset.r;
+  document.querySelectorAll('#chart-range button').forEach(b=>b.classList.toggle('active', b===btn));
+  renderWeightChart();
+});
+
+function getSortedWeightEntries(){
+  return Object.entries(state.weightHistory).sort((a,b)=> a[0]<b[0]?-1:1);
+}
+
+function renderWeightChart(){
+  const holder = document.getElementById('chart-holder');
+  let entries = getSortedWeightEntries();
+  if(entries.length===0){
+    holder.innerHTML = '<div class="empty">Chưa có dữ liệu để vẽ biểu đồ. Hãy nhập cân nặng!</div>';
+    return;
+  }
+  if(chartRange!=='all'){
+    const n = parseInt(chartRange,10);
+    entries = entries.slice(-n);
+  }
+  const W=480, H=200, padL=38, padR=14, padT=16, padB=24;
+  const weights = entries.map(e=>e[1]);
+  const target = state.profile.targetWeight;
+  const minW = Math.min(...weights, target) - 0.5;
+  const maxW = Math.max(...weights, target) + 0.5;
+  const xStep = entries.length>1 ? (W-padL-padR)/(entries.length-1) : 0;
+  const yFor = w => padT + (H-padT-padB) * (1 - (w-minW)/(maxW-minW||1));
+  const xFor = i => padL + xStep*i;
+
+  let path = entries.map((e,i)=> `${i===0?'M':'L'} ${xFor(i).toFixed(1)} ${yFor(e[1]).toFixed(1)}`).join(' ');
+  const targetY = yFor(target).toFixed(1);
+
+  const dots = entries.map((e,i)=> `<circle cx="${xFor(i).toFixed(1)}" cy="${yFor(e[1]).toFixed(1)}" r="3.2" fill="#2E7CB8"/>`).join('');
+
+  // nhãn trục X: hiển thị vài mốc để không rối
+  const labelEvery = Math.max(1, Math.ceil(entries.length/5));
+  const xLabels = entries.map((e,i)=>{
+    if(i%labelEvery!==0 && i!==entries.length-1) return '';
+    const d = new Date(e[0]+'T00:00:00');
+    const lbl = `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
+    return `<text x="${xFor(i).toFixed(1)}" y="${H-6}" font-size="9" fill="#6B7785" text-anchor="middle">${lbl}</text>`;
+  }).join('');
+
+  holder.innerHTML = `
+  <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;">
+    <line x1="${padL}" y1="${targetY}" x2="${W-padR}" y2="${targetY}" stroke="#3FAE68" stroke-width="1.4" stroke-dasharray="4,4"/>
+    <text x="${W-padR}" y="${targetY-4}" font-size="10" fill="#3FAE68" text-anchor="end" font-weight="700">Mục tiêu ${target}kg</text>
+    <path d="${path}" fill="none" stroke="#2E7CB8" stroke-width="2.4"/>
+    ${dots}
+    ${xLabels}
+  </svg>`;
+}
+
+function renderEvalBox(){
+  const box = document.getElementById('eval-box');
+  const entries = getSortedWeightEntries();
+  if(entries.length < 14){
+    box.className='evalbox neutral';
+    box.textContent = `Cần thêm dữ liệu cân nặng (hiện có ${entries.length}/14 ngày) để đánh giá chính xác tiến độ.`;
+    return;
+  }
+  const map = Object.fromEntries(entries);
+  const today = new Date(todayISO()+'T00:00:00');
+  const avgOf = (startOffset, endOffset)=>{
+    let sum=0, count=0;
+    for(let i=startOffset;i<endOffset;i++){
+      const d = new Date(today); d.setDate(d.getDate()-i);
+      const iso = dateToISO(d);
+      if(map[iso]!==undefined){ sum+=map[iso]; count++; }
+    }
+    return count ? sum/count : null;
+  };
+  const last7 = avgOf(0,7);
+  const prev7 = avgOf(7,14);
+  if(last7===null || prev7===null){
+    box.className='evalbox neutral';
+    box.textContent = 'Cần cân đều đặn hơn trong 2 tuần gần đây để hệ thống đánh giá chính xác.';
+    return;
+  }
+  const delta = Math.round((last7-prev7)*100)/100;
+  if(delta>=0.25 && delta<=0.5){
+    box.className='evalbox good';
+    box.textContent = `✅ Tiến độ rất tốt – tăng khoảng ${delta}kg/tuần. Giữ nguyên khẩu phần hiện tại.`;
+  } else if(delta < 0.1){
+    box.className='evalbox warn';
+    box.textContent = `⚠️ Gần như không tăng cân trong 2 tuần qua (${delta}kg/tuần). Bạn có thể đang thiếu calo — thử thêm 0,5–1 bát cơm mỗi ngày.`;
+  } else if(delta > 0.6){
+    box.className='evalbox warn';
+    box.textContent = `⚠️ Cân đang tăng khá nhanh (${delta}kg/tuần). Có thể giảm nhẹ khẩu phần để tăng ổn định hơn.`;
+  } else {
+    box.className='evalbox neutral';
+    box.textContent = `Tiến độ ổn định – tăng khoảng ${delta}kg/tuần. Tiếp tục theo dõi.`;
+  }
+}
+
+function renderHistoryTable(){
+  const entries = getSortedWeightEntries().reverse(); // mới nhất trước
+  const body = document.getElementById('hist-body');
+  const empty = document.getElementById('hist-empty');
+  if(entries.length===0){
+    body.innerHTML=''; empty.style.display='block';
+    return;
+  }
+  empty.style.display='none';
+  body.innerHTML = entries.map(([iso,w],idx)=>{
+    const prev = entries[idx+1];
+    let diffHtml='';
+    if(prev){
+      const diff = Math.round((w-prev[1])*100)/100;
+      const cls = diff>0?'up':(diff<0?'down':'');
+      diffHtml = `<td class="diff ${cls}">${diff>0?'+':''}${diff}</td>`;
+    } else {
+      diffHtml = `<td class="diff"></td>`;
+    }
+    const d = new Date(iso+'T00:00:00');
+    const lbl = `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
+    return `<tr><td class="d">${lbl}</td><td class="w">${w} kg</td>${diffHtml}</tr>`;
+  }).join('');
+}
+
+/* ============================================================
+   TRANG THỐNG KÊ (tuần này = 7 ngày gần nhất)
+   ============================================================ */
+function renderStatsPage(){
+  const today = new Date(todayISO()+'T00:00:00');
+  const isos = [];
+  for(let i=6;i>=0;i--){ const d=new Date(today); d.setDate(d.getDate()-i); isos.push(dateToISO(d)); }
+
+  const weights = isos.map(iso=>state.weightHistory[iso]).filter(w=>w!==undefined);
+  const avg = weights.length ? Math.round((weights.reduce((a,b)=>a+b,0)/weights.length)*100)/100 : null;
+  document.getElementById('st-avg').textContent = avg!==null ? `${avg} kg` : '--';
+
+  let change='--';
+  if(weights.length>=2){
+    const d = Math.round((weights[weights.length-1]-weights[0])*100)/100;
+    change = `${d>0?'+':''}${d} kg`;
+  }
+  document.getElementById('st-change').textContent = change;
+
+  let eatDays=0, workoutCount=0, totalChecklistDone=0, totalChecklistPossible=0;
+  isos.forEach(iso=>{
+    const log = state.dailyLogs[iso];
+    if(log){
+      if(log.meals.breakfast && log.meals.lunch && log.meals.dinner) eatDays++;
+      if(log.workout && log.workout.type && log.workout.type!=='Nghỉ') workoutCount++;
+      CHECKLIST_ITEMS.forEach(ci=>{
+        totalChecklistPossible++;
+        let checked;
+        if(ci.type==='meal') checked = log.meals[ci.key];
+        else if(ci.type==='workout') checked = !!(log.workout.type && log.workout.type!=='Nghỉ');
+        else if(ci.type==='weight') checked = state.weightHistory[iso]!==undefined;
+        else checked = log.checklist[ci.key];
+        if(checked) totalChecklistDone++;
+      });
+    } else {
+      totalChecklistPossible += CHECKLIST_ITEMS.length;
+    }
+  });
+  document.getElementById('st-eatdays').textContent = `${eatDays}/7 ngày`;
+  document.getElementById('st-workouts').textContent = `${workoutCount} buổi`;
+
+  const pct = totalChecklistPossible ? Math.round((totalChecklistDone/totalChecklistPossible)*100) : 0;
+  document.getElementById('st-complete-bar').style.width = pct+'%';
+  document.getElementById('st-complete-text').textContent = `${pct}% hoàn thành kế hoạch tuần này`;
+}
+
+/* ============================================================
+   TRANG CÀI ĐẶT
+   ============================================================ */
+function renderSettingsPage(){
+  document.getElementById('s-height').value = state.profile.height;
+  document.getElementById('s-startweight').value = state.profile.startWeight;
+  document.getElementById('s-targetweight').value = state.profile.targetWeight;
+  document.getElementById('s-calorie').value = state.profile.calorieTarget;
+  document.getElementById('s-protein').value = state.profile.proteinTarget;
+}
+document.getElementById('s-save').addEventListener('click', ()=>{
+  state.profile.height = parseFloat(document.getElementById('s-height').value)||state.profile.height;
+  state.profile.startWeight = parseFloat(document.getElementById('s-startweight').value)||state.profile.startWeight;
+  state.profile.targetWeight = parseFloat(document.getElementById('s-targetweight').value)||state.profile.targetWeight;
+  state.profile.calorieTarget = parseInt(document.getElementById('s-calorie').value)||state.profile.calorieTarget;
+  state.profile.proteinTarget = parseInt(document.getElementById('s-protein').value)||state.profile.proteinTarget;
+  saveState();
+  showToast('Đã lưu cài đặt');
+  renderTodayPage();
+});
+document.getElementById('s-reset').addEventListener('click', ()=>{
+  if(confirm('Xoá toàn bộ dữ liệu (cân nặng, checklist, ghi chú...)? Hành động này không thể hoàn tác.')){
+    localStorage.removeItem(STORAGE_KEY);
+    state = defaultState();
+    saveState();
+    showToast('Đã xoá dữ liệu');
+    renderTodayPage();
+    renderSettingsPage();
+  }
+});
+
+/* ============================================================
+   KHỞI TẠO
+   ============================================================ */
+function init(){
+  renderTodayPage();
+  renderSettingsPage();
+}
+init();
+</script>
+</body>
+</html>
